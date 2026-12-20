@@ -395,12 +395,7 @@
             <div class="flex items-center gap-2">
                 <label for="citySelect" class="text-xs text-white/80 font-medium shrink-0">PH Location:</label>
                 <select id="citySelect" class="flex-1 bg-black/25 border border-white/20 text-white text-xs font-semibold rounded-xl px-3 py-2 outline-none">
-                    <option value="auto" class="text-slate-900">📍 Use My Current Location</option>
-                    <option value="8.4542,124.6319,Northern Mindanao" class="text-slate-900">Northern Mindanao (CDO)</option>
-                    <option value="14.5995,120.9842,Metro Manila" class="text-slate-900">Metro Manila</option>
-                    <option value="10.3157,123.8854,Cebu City" class="text-slate-900">Cebu City</option>
-                    <option value="7.1907,125.4553,Davao City" class="text-slate-900">Davao City</option>
-                    <option value="16.4023,120.5960,Baguio City" class="text-slate-900">Baguio City</option>
+                    <option value="auto" class="text-slate-900">📍 Detecting Current Location...</option>
                 </select>
             </div>
 
@@ -470,17 +465,31 @@
         setInterval(updateClock, 30000);
 
         // --- Trigger Browser Push Notification (if granted) ---
-        function sendSystemNotification(title, bodyText) {
+        async function sendSystemNotification(title, bodyText, isUrgent = false) {
             if (!('Notification' in window)) return;
-            if (Notification.permission === 'granted') {
-                try {
-                    new Notification(title, {
-                        body: bodyText,
-                        tag: 'vito-temp-alert'
-                    });
-                } catch (e) {
-                    // Fallback gracefully on mobile browsers without SW
+            if (Notification.permission !== 'granted') return;
+
+            const options = {
+                body: bodyText,
+                icon: 'vito_logo.png',
+                badge: 'vito_logo.png',
+                tag: 'vito-temp-alert',
+                renotify: true,
+                requireInteraction: isUrgent,
+                vibrate: isUrgent ? [200, 100, 200, 100, 200] : [100]
+            };
+
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    await reg.showNotification(title, options);
+                } else {
+                    new Notification(title, options);
                 }
+            } catch (e) {
+                try {
+                    new Notification(title, options);
+                } catch (err) {}
             }
         }
 
@@ -518,7 +527,11 @@
 
                 if (lastNotifiedState !== 'hot') {
                     lastNotifiedState = 'hot';
-                    sendSystemNotification('☀️ Vito Temp App: Turn ON AC', `Outdoor temp is ${rounded}°C. Enable AC in Vito's room.`);
+                    sendSystemNotification(
+                        '☀️ Vito Temp App: Turn ON AC!',
+                        `Outside is ${rounded}°C! Tap to open Vito Temp App on your home screen & enable the AC.`,
+                        true
+                    );
                 }
             } else {
                 // COOL STATE (< 29°C)
@@ -543,7 +556,11 @@
 
                 if (lastNotifiedState !== 'cool') {
                     lastNotifiedState = 'cool';
-                    sendSystemNotification('🍃 Vito Temp App: Cool Breeze', `Outdoor temp is ${rounded}°C. Turn off AC and use Air Purifier.`);
+                    sendSystemNotification(
+                        '🍃 Vito Temp App: Cool Breeze',
+                        `Outdoor temp is ${rounded}°C. Turn off AC and use Air Purifier.`,
+                        false
+                    );
                 }
             }
 
@@ -592,22 +609,15 @@
         async function fetchWeather() {
             syncBtn.innerHTML = '<span>⏳</span> <span>Syncing...</span>';
 
-            let lat, lon, displayLocation;
-
             try {
-                if (citySelect.value === 'auto') {
-                    const pos = await getDevicePosition();
-                    lat = pos.coords.latitude;
-                    lon = pos.coords.longitude;
-                    displayLocation = await resolveCityName(lat, lon);
-                } else {
-                    const [cLat, cLon, cName] = citySelect.value.split(',');
-                    lat = cLat;
-                    lon = cLon;
-                    displayLocation = `${cName}, PH`;
-                }
+                const pos = await getDevicePosition();
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                const displayLocation = await resolveCityName(lat, lon);
 
+                // Update both the header and the single dropdown option
                 locationLabel.innerHTML = `<span>📍</span> <span>${displayLocation}</span>`;
+                citySelect.innerHTML = `<option value="auto" class="text-slate-900">📍 ${displayLocation}</option>`;
 
                 const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
                 const res = await fetch(url);
@@ -619,10 +629,8 @@
                 statusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-100';
                 renderTemperature(liveTemp, 'Live Outdoor Temp');
             } catch (err) {
-                // If GPS was denied/unavailable while on auto, fall back to Northern Mindanao
-                if (citySelect.value === 'auto' && !lat) {
-                    locationLabel.innerHTML = `<span>📍</span> <span>Location Unavailable</span>`;
-                }
+                locationLabel.innerHTML = `<span>📍</span> <span>Location Unavailable</span>`;
+                citySelect.innerHTML = `<option value="auto" class="text-slate-900">📍 Location Unavailable</option>`;
                 statusBadge.textContent = 'Offline Mode';
                 statusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-100';
                 renderTemperature(currentTemp, 'Offline (Cached)');
@@ -669,19 +677,17 @@
             try {
                 const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
                 if (saved) {
-                    if (saved.city) citySelect.value = saved.city;
                     if (saved.cityName) {
                         locationLabel.innerHTML = `<span>📍</span> <span>${saved.cityName}</span>`;
-                    } else if (citySelect.value !== 'auto') {
-                        const [, , cityName] = citySelect.value.split(',');
-                        locationLabel.innerHTML = `<span>📍</span> <span>${cityName}, PH</span>`;
+                        citySelect.innerHTML = `<option value="auto" class="text-slate-900">📍 ${saved.cityName}</option>`;
                     } else {
                         locationLabel.innerHTML = `<span>📍</span> <span>Detecting Location...</span>`;
+                        citySelect.innerHTML = `<option value="auto" class="text-slate-900">📍 Detecting Location...</option>`;
                     }
                     renderTemperature(saved.temp ?? 27, 'Offline (Cached)');
                 } else {
-                    citySelect.value = 'auto';
                     locationLabel.innerHTML = `<span>📍</span> <span>Detecting Location...</span>`;
+                    citySelect.innerHTML = `<option value="auto" class="text-slate-900">📍 Detecting Location...</option>`;
                     renderTemperature(27, 'Ready');
                 }
             } catch (e) {
