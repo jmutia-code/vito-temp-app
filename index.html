@@ -376,7 +376,7 @@
 
             <!-- Action Instruction Line -->
             <p id="actionTip" class="text-xs text-white/85 mt-3.5 leading-relaxed">
-                Generally comfortable temperature for a 4-month-old baby boy. Keep the room fresh with the Air Purifier.
+                Generally comfortable temperature for infants. Keep the room fresh with the Air Purifier.
             </p>
         </main>
 
@@ -399,8 +399,8 @@
                 </select>
             </div>
 
-            <!-- Manual / Offline Simulator Slider (Hidden in Deployed App) -->
-            <div class="hidden bg-black/20 rounded-2xl p-3 border border-white/10">
+            <!-- Manual / Offline Simulator Slider -->
+            <div class="bg-black/20 rounded-2xl p-3 border border-white/10">
                 <div class="flex items-center justify-between text-xs mb-2">
                     <span class="font-semibold text-white/85">Manual / Offline Override</span>
                     <span class="font-bold text-white" id="sliderValLabel">27°C</span>
@@ -523,7 +523,7 @@
                 notifTag.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/40 text-amber-100';
                 notifTitle.textContent = 'Activate the Air Conditioner';
                 notifDesc.textContent = `It's ${rounded}°C outside. Turn on the AC to keep Vito cool & comfortable.`;
-                actionTip.textContent = 'Recommended: Set AC between 23°C–25°C for a 4-month-old baby boy and avoid direct airflow onto his crib.';
+                actionTip.textContent = 'Recommended: Set AC between 23°C–25°C for infants and avoid direct airflow onto the crib.';
 
                 if (lastNotifiedState !== 'hot') {
                     lastNotifiedState = 'hot';
@@ -552,7 +552,7 @@
                 notifTag.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200';
                 notifTitle.textContent = 'Generally Comfortable Temperature';
                 notifDesc.textContent = `It's ${rounded}°C outside. Turn off the AC and run the Air Purifier.`;
-                actionTip.textContent = 'Generally comfortable temperature for a 4-month-old baby boy. Keep the room fresh with the Air Purifier.';
+                actionTip.textContent = 'Generally comfortable temperature for infants. Keep the room fresh with the Air Purifier.';
 
                 if (lastNotifiedState !== 'cool') {
                     lastNotifiedState = 'cool';
