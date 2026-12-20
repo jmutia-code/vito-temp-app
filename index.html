@@ -138,6 +138,24 @@
             background: rgba(15, 23, 42, 0.2);
         }
 
+        /* Animated Splash / Home Screen Intro */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%);
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #splashScreen.hidden-splash {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
         /* Glassmorphism cards */
         .glass {
             background: rgba(255, 255, 255, 0.12);
@@ -171,6 +189,18 @@
     </style>
 </head>
 <body class="theme-cool text-white min-h-screen flex flex-col justify-between transition-all duration-700">
+
+    <!-- Animated Home Screen Launch Splash -->
+    <div id="splashScreen">
+        <div class="logo-wrapper w-28 h-28 shadow-2xl mb-5">
+            <div class="logo-inner flex items-center justify-center rounded-2xl">
+                <img src="vito_logo.png" alt="Vito Temp App Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <span class="text-5xl hidden">👶</span>
+            </div>
+        </div>
+        <h2 class="text-2xl font-black tracking-tight text-white">Vito Temp App</h2>
+        <p class="text-xs font-medium text-sky-100/85 mt-1">Checking Vito's comfort...</p>
+    </div>
 
     <!-- Main Container -->
     <div class="w-full max-w-md mx-auto px-4 py-5 flex flex-col gap-4 flex-1">
@@ -385,22 +415,6 @@
                     <span>40°C (Hot)</span>
                 </div>
             </div>
-
-            <!-- Preview Helper: Load local Vito images if preview sandbox can't see relative paths -->
-            <div class="flex items-center justify-between gap-2 text-[11px]">
-                <label class="flex-1 bg-white/15 hover:bg-white/25 cursor-pointer text-center py-2 px-2 rounded-xl font-semibold transition">
-                    📷 Load Logo
-                    <input type="file" id="logoImgInput" accept="image/*" class="hidden">
-                </label>
-                <label class="flex-1 bg-white/15 hover:bg-white/25 cursor-pointer text-center py-2 px-2 rounded-xl font-semibold transition">
-                    📷 Load Hot Img
-                    <input type="file" id="hotImgInput" accept="image/*" class="hidden">
-                </label>
-                <label class="flex-1 bg-white/15 hover:bg-white/25 cursor-pointer text-center py-2 px-2 rounded-xl font-semibold transition">
-                    📷 Load Cool Img
-                    <input type="file" id="coolImgInput" accept="image/*" class="hidden">
-                </label>
-            </div>
         </section>
 
         <!-- Footer -->
@@ -572,30 +586,6 @@
             renderTemperature(e.target.value, 'Manual / Offline');
         });
 
-        // Allow previewing local vito_logo.png / hot_vito.png / cool_vito.png directly inside the browser sandbox
-        document.getElementById('logoImgInput').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const img = document.getElementById('appLogoImg');
-            img.src = URL.createObjectURL(file);
-            img.style.display = 'block';
-            if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
-        });
-        document.getElementById('hotImgInput').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const img = document.getElementById('hotVitoBg');
-            img.src = URL.createObjectURL(file);
-            img.classList.remove('opacity-0');
-        });
-        document.getElementById('coolImgInput').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const img = document.getElementById('coolVitoBg');
-            img.src = URL.createObjectURL(file);
-            img.classList.remove('opacity-0');
-        });
-
         citySelect.addEventListener('change', () => {
             fetchWeather();
         });
@@ -620,6 +610,12 @@
 
         // --- Initialize App from Cache + Attempt Live Sync ---
         window.addEventListener('load', () => {
+            // Smoothly fade out the animated launch splash screen
+            setTimeout(() => {
+                const splash = document.getElementById('splashScreen');
+                if (splash) splash.classList.add('hidden-splash');
+            }, 1400);
+
             try {
                 const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
                 if (saved) {
