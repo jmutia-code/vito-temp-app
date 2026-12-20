@@ -1,8 +1,9 @@
-const CACHE_NAME = 'vito-temp-app-v2';
+const CACHE_NAME = 'vito-temp-app-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
+  './vitohomescreen.png',
   './vito_logo_animated.svg',
   './vito_logo.png',
   './hot_vito.png',
