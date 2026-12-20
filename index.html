@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>Vito Temp App</title>
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <!-- App Logo / Favicon -->
+    <link rel="icon" type="image/png" href="vito_logo.png">
+    <link rel="apple-touch-icon" href="vito_logo.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Smooth background transitions */
+        .theme-hot {
+            background: linear-gradient(135deg, #f59e0b 0%, #eab308 50%, #facc15 100%);
+            color: #451a03;
+        }
+        .theme-cool {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%);
+            color: #ffffff;
+        }
+        /* Readable glass card tint on Sunny Yellow background */
+        .theme-hot .glass {
+            background: rgba(255, 255, 255, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+        .theme-hot .text-white\/75,
+        .theme-hot .text-white\/70,
+        .theme-hot .text-white\/80,
+        .theme-hot .text-white\/85,
+        .theme-hot .text-white\/90 {
+            color: rgba(69, 26, 3, 0.85) !important;
+        }
+        .theme-hot .text-white\/60 {
+            color: rgba(69, 26, 3, 0.7) !important;
+        }
+        .theme-hot .text-white {
+            color: #451a03 !important;
+        }
+        .theme-hot #hotBadgeText {
+            color: #ffffff !important;
+        }
+
+        /* AC Blower Wind Animations */
+        @keyframes windBlow {
+            0% { transform: translateY(0) scaleX(0.8); opacity: 0; }
+            20% { opacity: 0.9; }
+            100% { transform: translateY(130px) scaleX(1.3); opacity: 0; }
+        }
+        .ac-wind-1 { animation: windBlow 1.4s infinite ease-in; animation-delay: 0s; }
+        .ac-wind-2 { animation: windBlow 1.4s infinite ease-in; animation-delay: 0.35s; }
+        .ac-wind-3 { animation: windBlow 1.4s infinite ease-in; animation-delay: 0.7s; }
+        .ac-wind-4 { animation: windBlow 1.4s infinite ease-in; animation-delay: 1.05s; }
+
+        @keyframes sunPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.8)); }
+            50% { transform: scale(1.08) rotate(12deg); filter: drop-shadow(0 0 30px rgba(251, 191, 36, 1)); }
+        }
+        .sun-spin { animation: sunPulse 4s infinite ease-in-out; }
+
+        /* Air Purifier Fume / Mist Animations */
+        @keyframes fumeRise {
+            0% { transform: translateY(0) translateX(0) scale(0.6); opacity: 0; }
+            25% { opacity: 0.65; }
+            65% { opacity: 0.4; }
+            100% { transform: translateY(-130px) translateX(var(--drift, 15px)) scale(2.2); opacity: 0; }
+        }
+        .fume-1 { --drift: -18px; animation: fumeRise 3.2s infinite ease-out; animation-delay: 0s; }
+        .fume-2 { --drift: 20px; animation: fumeRise 3.6s infinite ease-out; animation-delay: 0.7s; }
+        .fume-3 { --drift: -10px; animation: fumeRise 2.9s infinite ease-out; animation-delay: 1.4s; }
+        .fume-4 { --drift: 14px; animation: fumeRise 3.4s infinite ease-out; animation-delay: 2.1s; }
+        .fume-5 { --drift: 0px; animation: fumeRise 3.8s infinite ease-out; animation-delay: 2.7s; }
+
+        @keyframes breezeFloat {
+            0%, 100% { transform: translateX(-6px); opacity: 0.7; }
+            50% { transform: translateX(6px); opacity: 1; }
+        }
+        .breeze-anim { animation: breezeFloat 3s infinite ease-in-out; }
+
+        /* Glassmorphism cards */
+        .glass {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+            cursor: pointer;
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="theme-cool text-white min-h-screen flex flex-col justify-between transition-all duration-700">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-md mx-auto px-4 py-5 flex flex-col gap-4 flex-1">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-2xl glass overflow-hidden flex items-center justify-center shadow-lg border border-white/30">
+                    <img id="appLogoImg" src="vito_logo.png" alt="Vito Temp App Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="text-xl hidden">👶</span>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-none">Vito Temp App</h1>
+                    <p id="locationLabel" class="text-xs text-white/75 mt-1 flex items-center gap-1">
+                        <span>📍</span> <span>Northern Mindanao, PH</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="statusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-100">
+                    Offline Ready
+                </span>
+            </div>
+        </header>
+
+        <!-- Dynamic Notification Banner -->
+        <div id="notificationBanner" class="glass rounded-2xl p-3.5 shadow-xl flex items-center gap-3.5 transition-all duration-500">
+            <div id="notifIcon" class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 bg-emerald-400/20">
+                🍃
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                    <span id="notifTag" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200">
+                        Cool Breeze
+                    </span>
+                    <span id="liveClock" class="text-xs text-white/70 font-medium">09:00 AM</span>
+                </div>
+                <p id="notifTitle" class="text-sm font-bold mt-1 leading-tight">Comfortable Temperature</p>
+                <p id="notifDesc" class="text-xs text-white/80 leading-snug mt-0.5">Turn off the AC. Keep the Air Purifier running for Vito.</p>
+            </div>
+        </div>
+
+        <!-- Primary Visual Display Card (Lock Screen / Hot Alert) -->
+        <main class="glass rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
+            
+            <!-- Subtle Mode Label -->
+            <div class="w-full flex items-center justify-between mb-2">
+                <span id="modePill" class="text-xs font-semibold px-3 py-1 rounded-full bg-white/15">
+                    🔒 Lock Screen Mode
+                </span>
+                <span id="tempSource" class="text-[11px] text-white/70 font-medium">
+                    Cached / Ready
+                </span>
+            </div>
+
+            <!-- Temperature Readout -->
+            <div class="my-1">
+                <div class="flex items-start justify-center">
+                    <span id="tempDisplay" class="text-7xl font-black tracking-tighter leading-none">27</span>
+                    <span class="text-3xl font-bold mt-1 text-white/85">°C</span>
+                </div>
+                <p id="weatherSubtitle" class="text-sm font-semibold text-white/90 mt-1.5">
+                    Relatively Cool Breeze Outside
+                </p>
+            </div>
+
+            <!-- ANIMATION STAGE -->
+            <div class="w-full h-56 mt-4 rounded-2xl bg-black/15 border border-white/15 relative overflow-hidden flex items-center justify-center">
+
+                <!-- 1. HOT STATE: SUN + AC BLOWER ANIMATION (>= 29°C) -->
+                <div id="hotVisual" class="hidden w-full h-full flex-col items-center justify-start pt-3 relative">
+                    <!-- Hot Vito Background Image -->
+                    <img id="hotVitoBg" src="hot_vito.png" alt="Vito feeling hot background" class="absolute inset-0 w-full h-full object-contain object-bottom opacity-35 pointer-events-none select-none scale-105 transition-opacity duration-500" onerror="this.classList.add('opacity-0')">
+
+                    <!-- Sunny Icon -->
+                    <div class="absolute top-3 right-3 sun-spin z-10">
+                        <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="14" fill="#FDE047"/>
+                            <g stroke="#FEF08A" stroke-width="4" stroke-linecap="round">
+                                <line x1="32" y1="6" x2="32" y2="12"/>
+                                <line x1="32" y1="52" x2="32" y2="58"/>
+                                <line x1="6" y1="32" x2="12" y2="32"/>
+                                <line x1="52" y1="32" x2="58" y2="32"/>
+                                <line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/>
+                                <line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/>
+                                <line x1="13.6" y1="50.4" x2="17.8" y2="46.2"/>
+                                <line x1="46.2" y1="17.8" x2="50.4" y2="13.6"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- AC Unit SVG -->
+                    <div class="relative z-10 mt-1">
+                        <svg width="160" height="54" viewBox="0 0 180 62" fill="none">
+                            <rect x="4" y="4" width="172" height="52" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+                            <rect x="18" y="39" width="144" height="7" rx="3.5" fill="#1E293B"/>
+                            <line x1="22" y1="42.5" x2="158" y2="42.5" stroke="#38BDF8" stroke-width="2" stroke-dasharray="10 6"/>
+                            <!-- Power LED -->
+                            <circle cx="156" cy="18" r="3.5" fill="#22C55E"/>
+                            <rect x="18" y="16" width="38" height="5" rx="2.5" fill="#CBD5E1"/>
+                            <text x="90" y="22" text-anchor="middle" fill="#0F172A" font-size="9" font-weight="800" font-family="Inter, sans-serif">AC ON • 24°C</text>
+                        </svg>
+                    </div>
+
+                    <!-- Cold Wind Streams -->
+                    <div class="relative w-40 h-28 flex justify-around -mt-1 overflow-hidden pointer-events-none z-10">
+                        <div class="w-1.5 h-12 rounded-full bg-gradient-to-b from-cyan-100 to-transparent ac-wind-1"></div>
+                        <div class="w-2 h-14 rounded-full bg-gradient-to-b from-sky-200 to-transparent ac-wind-2"></div>
+                        <div class="w-1.5 h-11 rounded-full bg-gradient-to-b from-white to-transparent ac-wind-3"></div>
+                        <div class="w-2 h-14 rounded-full bg-gradient-to-b from-cyan-100 to-transparent ac-wind-4"></div>
+                    </div>
+
+                    <div id="hotBadgeText" class="absolute bottom-2.5 bg-red-600/95 text-white text-xs font-extrabold px-4 py-1 rounded-full shadow-lg tracking-wide z-30">
+                        ❄️ ENABLE AC IN VITO'S ROOM
+                    </div>
+                </div>
+
+                <!-- 2. COOL STATE: AIR PURIFIER FUME ANIMATION (< 29°C) -->
+                <div id="coolVisual" class="flex w-full h-full flex-col items-center justify-end pb-7 relative">
+                    <!-- Cool Vito Background Image -->
+                    <img id="coolVitoBg" src="cool_vito.png" alt="Vito sleeping comfortably background" class="absolute inset-0 w-full h-full object-contain object-bottom opacity-40 pointer-events-none select-none scale-105 transition-opacity duration-500" onerror="this.classList.add('opacity-0')">
+
+                    <!-- Breeze icon top-left -->
+                    <div class="absolute top-3 left-3 breeze-anim z-10">
+                        <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
+                            <path d="M12 24H42C46.4 24 50 20.4 50 16C50 11.6 46.4 8 42 8C38.6 8 35.8 10.1 34.6 13" stroke="#BAE6FD" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M8 34H48C52.4 34 56 37.6 56 42C56 46.4 52.4 50 48 50C44.6 50 41.8 47.9 40.6 45" stroke="#E0F2FE" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M16 44H32" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- Rising Purified Fume / Mist Particles -->
+                    <div class="relative w-32 h-24 flex items-end justify-center pointer-events-none -mb-2 z-10">
+                        <div class="absolute bottom-0 w-7 h-7 rounded-full bg-sky-200/70 blur-sm fume-1"></div>
+                        <div class="absolute bottom-0 w-8 h-8 rounded-full bg-cyan-100/70 blur-sm fume-2"></div>
+                        <div class="absolute bottom-0 w-6 h-6 rounded-full bg-white/80 blur-sm fume-3"></div>
+                        <div class="absolute bottom-0 w-7 h-7 rounded-full bg-sky-100/70 blur-sm fume-4"></div>
+                        <div class="absolute bottom-0 w-9 h-9 rounded-full bg-blue-100/60 blur-md fume-5"></div>
+                    </div>
+
+                    <!-- Air Purifier SVG -->
+                    <div class="relative z-10">
+                        <svg width="88" height="82" viewBox="0 0 90 86" fill="none">
+                            <!-- Body -->
+                            <rect x="14" y="10" width="62" height="72" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+                            <!-- Top Vent -->
+                            <ellipse cx="45" cy="14" rx="21" ry="4.5" fill="#0F172A"/>
+                            <ellipse cx="45" cy="14" rx="14" ry="2.5" fill="#38BDF8" opacity="0.85"/>
+                            <!-- Front Grille Dots -->
+                            <circle cx="34" cy="52" r="2" fill="#94A3B8"/>
+                            <circle cx="45" cy="52" r="2" fill="#94A3B8"/>
+                            <circle cx="56" cy="52" r="2" fill="#94A3B8"/>
+                            <circle cx="34" cy="61" r="2" fill="#94A3B8"/>
+                            <circle cx="45" cy="61" r="2" fill="#94A3B8"/>
+                            <circle cx="56" cy="61" r="2" fill="#94A3B8"/>
+                            <circle cx="34" cy="70" r="2" fill="#94A3B8"/>
+                            <circle cx="45" cy="70" r="2" fill="#94A3B8"/>
+                            <circle cx="56" cy="70" r="2" fill="#94A3B8"/>
+                            <!-- Air Quality Ring -->
+                            <circle cx="45" cy="32" r="8" stroke="#0284C7" stroke-width="3" fill="#E0F2FE"/>
+                            <circle cx="45" cy="32" r="3" fill="#0284C7"/>
+                        </svg>
+                    </div>
+
+                    <div class="absolute bottom-2 bg-sky-700/90 text-white text-xs font-extrabold px-4 py-1 rounded-full shadow-lg tracking-wide z-30">
+                        🌿 AC OFF • AIR PURIFIER ON
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Instruction Line -->
+            <p id="actionTip" class="text-xs text-white/85 mt-3.5 leading-relaxed">
+                Generally comfortable temperature for a 4-month-old baby boy. Keep the room fresh with the Air Purifier.
+            </p>
+        </main>
+
+        <!-- Controls Panel (Weather Sync & Manual/Offline Test) -->
+        <section class="glass rounded-3xl p-4 shadow-xl flex flex-col gap-3.5">
+            <div class="flex items-center justify-between gap-2">
+                <button id="syncBtn" class="flex-1 bg-white/20 hover:bg-white/30 active:scale-95 transition text-white font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                    <span>🔄</span> <span>Sync Outdoor Temp</span>
+                </button>
+                <button id="notifyPermBtn" class="flex-1 bg-white/15 hover:bg-white/25 active:scale-95 transition text-white font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                    <span>🔔</span> <span>Enable Alerts</span>
+                </button>
+            </div>
+
+            <!-- Philippine City Selector -->
+            <div class="flex items-center gap-2">
+                <label for="citySelect" class="text-xs text-white/80 font-medium shrink-0">PH Location:</label>
+                <select id="citySelect" class="flex-1 bg-black/25 border border-white/20 text-white text-xs font-semibold rounded-xl px-3 py-2 outline-none">
+                    <option value="8.4542,124.6319,Northern Mindanao" class="text-slate-900">Northern Mindanao (CDO)</option>
+                    <option value="14.5995,120.9842,Metro Manila" class="text-slate-900">Metro Manila</option>
+                    <option value="10.3157,123.8854,Cebu City" class="text-slate-900">Cebu City</option>
+                    <option value="7.1907,125.4553,Davao City" class="text-slate-900">Davao City</option>
+                    <option value="16.4023,120.5960,Baguio City" class="text-slate-900">Baguio City</option>
+                </select>
+            </div>
+
+            <!-- Manual / Offline Simulator Slider -->
+            <div class="bg-black/20 rounded-2xl p-3 border border-white/10">
+                <div class="flex items-center justify-between text-xs mb-2">
+                    <span class="font-semibold text-white/85">Manual / Offline Override</span>
+                    <span class="font-bold text-white" id="sliderValLabel">27°C</span>
+                </div>
+                <input type="range" id="tempSlider" min="18" max="40" step="0.5" value="27">
+                <div class="flex justify-between text-[10px] text-white/60 mt-1">
+                    <span>18°C (Cool)</span>
+                    <span class="text-amber-300 font-bold">29°C Threshold</span>
+                    <span>40°C (Hot)</span>
+                </div>
+            </div>
+
+            <!-- Preview Helper: Load local Vito images if preview sandbox can't see relative paths -->
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+                <label class="flex-1 bg-white/15 hover:bg-white/25 cursor-pointer text-center py-2 px-2 rounded-xl font-semibold transition">
+                    📷 Load Logo
+                    <input type="file" id="logoImgInput" accept="image/*" class="hidden">
+                </label>
+                <label class="flex-1 bg-white/15 hover:bg-white/25 cursor-pointer text-center py-2 px-2 rounded-xl font-semibold transition">
+                    📷 Load Hot Img
+                    <input type="file" id="hotImgInput" accept="image/*" class="hidden">
+                </label>
+                <label class="flex-1 bg-white/15 hover:bg-white/25 cursor-pointer text-center py-2 px-2 rounded-xl font-semibold transition">
+                    📷 Load Cool Img
+                    <input type="file" id="coolImgInput" accept="image/*" class="hidden">
+                </label>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-[11px] text-white/60 pb-2">
+            Made with love for Vito • Deployable on GitHub Pages
+        </footer>
+    </div>
+
+    <script>
+        // --- State & Storage Keys ---
+        const STORAGE_KEY = 'vito_temp_app_state';
+        const THRESHOLD = 29;
+        let currentTemp = 27;
+        let lastNotifiedState = null; // 'hot' or 'cool'
+
+        // --- DOM Elements ---
+        const body = document.body;
+        const tempDisplay = document.getElementById('tempDisplay');
+        const tempSlider = document.getElementById('tempSlider');
+        const sliderValLabel = document.getElementById('sliderValLabel');
+        const weatherSubtitle = document.getElementById('weatherSubtitle');
+        const modePill = document.getElementById('modePill');
+        const tempSource = document.getElementById('tempSource');
+        const statusBadge = document.getElementById('statusBadge');
+        const locationLabel = document.getElementById('locationLabel');
+        const citySelect = document.getElementById('citySelect');
+        const syncBtn = document.getElementById('syncBtn');
+        const notifyPermBtn = document.getElementById('notifyPermBtn');
+
+        // Visual Containers
+        const hotVisual = document.getElementById('hotVisual');
+        const coolVisual = document.getElementById('coolVisual');
+
+        // Notification Banner
+        const notifIcon = document.getElementById('notifIcon');
+        const notifTag = document.getElementById('notifTag');
+        const notifTitle = document.getElementById('notifTitle');
+        const notifDesc = document.getElementById('notifDesc');
+        const actionTip = document.getElementById('actionTip');
+        const liveClock = document.getElementById('liveClock');
+
+        // --- Clock Update ---
+        function updateClock() {
+            const now = new Date();
+            liveClock.textContent = now.toLocaleTimeString('en-PH', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        updateClock();
+        setInterval(updateClock, 30000);
+
+        // --- Trigger Browser Push Notification (if granted) ---
+        function sendSystemNotification(title, bodyText) {
+            if (!('Notification' in window)) return;
+            if (Notification.permission === 'granted') {
+                try {
+                    new Notification(title, {
+                        body: bodyText,
+                        tag: 'vito-temp-alert'
+                    });
+                } catch (e) {
+                    // Fallback gracefully on mobile browsers without SW
+                }
+            }
+        }
+
+        // --- Update UI Based on Temperature ---
+        function renderTemperature(temp, sourceLabel = 'Manual / Offline') {
+            currentTemp = parseFloat(temp);
+            const rounded = Math.round(currentTemp);
+            tempDisplay.textContent = rounded;
+            tempSlider.value = currentTemp;
+            sliderValLabel.textContent = `${currentTemp.toFixed(1)}°C`;
+            tempSource.textContent = sourceLabel;
+
+            const isHot = currentTemp >= THRESHOLD;
+
+            if (isHot) {
+                // HOT STATE (>= 29°C)
+                body.classList.remove('theme-cool');
+                body.classList.add('theme-hot');
+
+                hotVisual.classList.remove('hidden');
+                hotVisual.classList.add('flex');
+                coolVisual.classList.add('hidden');
+                coolVisual.classList.remove('flex');
+
+                modePill.textContent = '☀️ Hot Weather Alert';
+                weatherSubtitle.textContent = 'Sunny & Hot Outside (≥ 29°C)';
+                
+                notifIcon.textContent = '☀️';
+                notifIcon.className = 'w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 bg-amber-400/25';
+                notifTag.textContent = 'Hot • AC Needed';
+                notifTag.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/40 text-amber-100';
+                notifTitle.textContent = 'Activate the Air Conditioner';
+                notifDesc.textContent = `It's ${rounded}°C outside. Turn on the AC to keep Vito cool & comfortable.`;
+                actionTip.textContent = 'Recommended: Set AC between 23°C–25°C for a 4-month-old baby boy and avoid direct airflow onto his crib.';
+
+                if (lastNotifiedState !== 'hot') {
+                    lastNotifiedState = 'hot';
+                    sendSystemNotification('☀️ Vito Temp App: Turn ON AC', `Outdoor temp is ${rounded}°C. Enable AC in Vito's room.`);
+                }
+            } else {
+                // COOL STATE (< 29°C)
+                body.classList.remove('theme-hot');
+                body.classList.add('theme-cool');
+
+                coolVisual.classList.remove('hidden');
+                coolVisual.classList.add('flex');
+                hotVisual.classList.add('hidden');
+                hotVisual.classList.remove('flex');
+
+                modePill.textContent = '🔒 Lock Screen Mode';
+                weatherSubtitle.textContent = 'Relatively Cool Breeze Outside';
+
+                notifIcon.textContent = '🍃';
+                notifIcon.className = 'w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 bg-emerald-400/20';
+                notifTag.textContent = 'Cool Breeze';
+                notifTag.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200';
+                notifTitle.textContent = 'Generally Comfortable Temperature';
+                notifDesc.textContent = `It's ${rounded}°C outside. Turn off the AC and run the Air Purifier.`;
+                actionTip.textContent = 'Generally comfortable temperature for a 4-month-old baby boy. Keep the room fresh with the Air Purifier.';
+
+                if (lastNotifiedState !== 'cool') {
+                    lastNotifiedState = 'cool';
+                    sendSystemNotification('🍃 Vito Temp App: Cool Breeze', `Outdoor temp is ${rounded}°C. Turn off AC and use Air Purifier.`);
+                }
+            }
+
+            // Save offline state
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    temp: currentTemp,
+                    source: sourceLabel,
+                    city: citySelect.value,
+                    updatedAt: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        // --- Fetch Live Weather (Open-Meteo, Free & No API Key) ---
+        async function fetchWeather() {
+            const [lat, lon, cityName] = citySelect.value.split(',');
+            locationLabel.innerHTML = `<span>📍</span> <span>${cityName}, PH</span>`;
+            syncBtn.innerHTML = '<span>⏳</span> <span>Syncing...</span>';
+
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Network error');
+                const data = await res.json();
+                const liveTemp = data.current_weather.temperature;
+
+                statusBadge.textContent = 'Live Online';
+                statusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-100';
+                renderTemperature(liveTemp, 'Live Outdoor Temp');
+            } catch (err) {
+                statusBadge.textContent = 'Offline Mode';
+                statusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-100';
+                renderTemperature(currentTemp, 'Offline (Cached)');
+            } finally {
+                syncBtn.innerHTML = '<span>🔄</span> <span>Sync Outdoor Temp</span>';
+            }
+        }
+
+        // --- Event Listeners ---
+        tempSlider.addEventListener('input', (e) => {
+            renderTemperature(e.target.value, 'Manual / Offline');
+        });
+
+        // Allow previewing local vito_logo.png / hot_vito.png / cool_vito.png directly inside the browser sandbox
+        document.getElementById('logoImgInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const img = document.getElementById('appLogoImg');
+            img.src = URL.createObjectURL(file);
+            img.style.display = 'block';
+            if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+        });
+        document.getElementById('hotImgInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const img = document.getElementById('hotVitoBg');
+            img.src = URL.createObjectURL(file);
+            img.classList.remove('opacity-0');
+        });
+        document.getElementById('coolImgInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const img = document.getElementById('coolVitoBg');
+            img.src = URL.createObjectURL(file);
+            img.classList.remove('opacity-0');
+        });
+
+        citySelect.addEventListener('change', () => {
+            fetchWeather();
+        });
+
+        syncBtn.addEventListener('click', () => {
+            fetchWeather();
+        });
+
+        notifyPermBtn.addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                notifyPermBtn.innerHTML = '<span>ℹ️</span> <span>In-App Only</span>';
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+                notifyPermBtn.innerHTML = '<span>✅</span> <span>Alerts On</span>';
+                sendSystemNotification('Vito Temp App Ready', 'You will be notified when outdoor temp reaches 29°C.');
+            } else {
+                notifyPermBtn.innerHTML = '<span>🔕</span> <span>Blocked</span>';
+            }
+        });
+
+        // --- Initialize App from Cache + Attempt Live Sync ---
+        window.addEventListener('load', () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (saved) {
+                    if (saved.city) citySelect.value = saved.city;
+                    const [, , cityName] = citySelect.value.split(',');
+                    locationLabel.innerHTML = `<span>📍</span> <span>${cityName}, PH</span>`;
+                    renderTemperature(saved.temp ?? 27, 'Offline (Cached)');
+                } else {
+                    renderTemperature(27, 'Ready');
+                }
+            } catch (e) {
+                renderTemperature(27, 'Ready');
+            }
+
+            if (navigator.onLine) {
+                fetchWeather();
+            }
+
+            // Auto-refresh every 15 minutes when online
+            setInterval(() => {
+                if (navigator.onLine) fetchWeather();
+            }, 900000);
+
+            // Register Service Worker for offline PWA support on GitHub Pages
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>
