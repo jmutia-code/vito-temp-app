@@ -91,6 +91,53 @@
         }
         .breeze-anim { animation: breezeFloat 3s infinite ease-in-out; }
 
+        /* Animated App Logo */
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            25% { transform: translateY(-2.5px) rotate(-2deg) scale(1.03); }
+            50% { transform: translateY(0px) rotate(0deg) scale(1.05); }
+            75% { transform: translateY(-2px) rotate(2deg) scale(1.02); }
+        }
+        @keyframes logoRingSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .logo-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5px;
+            border-radius: 1rem;
+            overflow: hidden;
+            animation: logoFloat 4s ease-in-out infinite;
+            transition: transform 0.25s ease;
+        }
+        .logo-wrapper:hover,
+        .logo-wrapper:active {
+            transform: scale(1.12);
+        }
+        .logo-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: conic-gradient(from 0deg, #38bdf8, #e0f2fe, #0ea5e9, #7dd3fc, #38bdf8);
+            animation: logoRingSpin 3.5s linear infinite;
+            z-index: 0;
+        }
+        .theme-hot .logo-wrapper::before {
+            background: conic-gradient(from 0deg, #ef4444, #facc15, #f97316, #fef08a, #ef4444);
+        }
+        .logo-inner {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.2);
+        }
+
         /* Glassmorphism cards */
         .glass {
             background: rgba(255, 255, 255, 0.12);
@@ -131,9 +178,11 @@
         <!-- Header -->
         <header class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-2xl glass overflow-hidden flex items-center justify-center shadow-lg border border-white/30">
-                    <img id="appLogoImg" src="vito_logo.png" alt="Vito Temp App Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                    <span class="text-xl hidden">👶</span>
+                <div class="logo-wrapper w-12 h-12 shadow-lg cursor-pointer" title="Vito Temp App">
+                    <div class="logo-inner flex items-center justify-center">
+                        <img id="appLogoImg" src="vito_logo.png" alt="Vito Temp App Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span class="text-xl hidden">👶</span>
+                    </div>
                 </div>
                 <div>
                     <h1 class="text-lg font-extrabold tracking-tight leading-none">Vito Temp App</h1>
