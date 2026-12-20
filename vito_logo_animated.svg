@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <!-- Glowing Gradient Ring -->
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="35%" stop-color="#e0f2fe"/>
+      <stop offset="70%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+
+    <!-- Soft Outer Glow -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Rounded Square Clip for Vito's Photo -->
+    <clipPath id="logoClip">
+      <rect x="28" y="28" width="200" height="200" rx="46" ry="46"/>
+    </clipPath>
+  </defs>
+
+  <!-- Subtle Dark Backdrop -->
+  <rect x="8" y="8" width="240" height="240" rx="56" ry="56" fill="#0c4a6e"/>
+
+  <!-- Animated Spinning Gradient Ring -->
+  <g transform-origin="128 128" filter="url(#glow)">
+    <rect x="18" y="18" width="220" height="220" rx="50" ry="50" fill="none" stroke="url(#ringGrad)" stroke-width="10"/>
+    <animateTransform
+      attributeName="transform"
+      type="rotate"
+      from="0 128 128"
+      to="360 128 128"
+      dur="4s"
+      repeatCount="indefinite"/>
+  </g>
+
+  <!-- Embedded Static Photo (vito_logo.png) -->
+  <image
+    href="vito_logo.png"
+    x="28"
+    y="28"
+    width="200"
+    height="200"
+    preserveAspectRatio="xMidYMid slice"
+    clip-path="url(#logoClip)"/>
+</svg>
